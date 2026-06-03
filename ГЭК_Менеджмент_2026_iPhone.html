@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ГЭК Менеджмент 2026 — Тренажёр</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1117;--card:#1a1d27;--border:#2a2d3a;
+  --accent:#4f8ef7;--accent2:#e85d75;--accent3:#3ecf8e;--accentY:#a78bfa;
+  --text:#e2e4ef;--muted:#7a7f9a;--hi:#ffe066;
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,'Segoe UI',system-ui,sans-serif;font-size:15px;line-height:1.55;min-height:100vh;-webkit-text-size-adjust:100%}
+input,button,select,textarea{font-family:inherit;-webkit-appearance:none;appearance:none;border-radius:8px}
+
+/* ── HEADER ── */
+header{background:#181c2e;border-bottom:2px solid var(--accent);padding:14px 16px 10px;position:-webkit-sticky;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(79,142,247,.12)}
+header h1{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:10px;letter-spacing:.02em}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab-btn{flex:1;padding:9px 0;border:1.5px solid var(--border);border-radius:8px;background:#12151f;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tab-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+#search{width:100%;padding:9px 13px;background:#12151f;border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;outline:none;transition:border .2s;-webkit-appearance:none;appearance:none}
+#search:focus{border-color:var(--accent)}
+#count{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ── EXAM BAR ── */
+#exam-bar{display:none;align-items:center;gap:10px;padding:10px 16px;background:#181c2e;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.timer{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent3);min-width:70px}
+.timer.warn{color:#EF9F27}
+.timer.danger{color:var(--accent2);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.exam-label{font-size:12px;color:var(--muted);flex:1}
+.btn{cursor:pointer;background:transparent;border:1.5px solid var(--border);border-radius:8px;padding:7px 14px;font-size:13px;color:var(--text);transition:all .15s;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.primary:hover{opacity:.85}
+.btn.green{background:var(--accent3);border-color:var(--accent3);color:#04342C;font-weight:700}
+.btn.green:hover{opacity:.85}
+
+/* ── START SCREEN ── */
+#start-screen{text-align:center;padding:3rem 1rem}
+#start-screen h2{font-size:22px;font-weight:700;color:var(--accent);margin-bottom:.5rem}
+#start-screen p{color:var(--muted);margin-bottom:1.5rem;max-width:420px;margin-left:auto;margin-right:auto;line-height:1.6}
+.start-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.stat-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 20px;text-align:center}
+.stat-num{font-size:28px;font-weight:700;color:var(--accent)}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── DONE SCREEN ── */
+#done-screen{display:none;text-align:center;padding:3rem 1rem}
+#done-screen h2{font-size:22px;font-weight:700;color:var(--accent3);margin-bottom:.5rem}
+#done-screen p{color:var(--muted);margin-bottom:1.5rem}
+.done-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* ── MAIN CONTENT ── */
+main{padding:14px 12px 60px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin:20px 0 8px;padding:4px 10px;border-left:3px solid var(--accent2);background:rgba(232,93,117,.07);border-radius:0 6px 6px 0}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;transition:border .2s}
+.card.highlight{border-color:var(--accent)}
+.q-header{display:flex;align-items:flex-start;gap:10px;padding:12px 14px 10px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.q-num{font-size:11px;font-weight:700;color:var(--accent);background:rgba(79,142,247,.12);border-radius:5px;padding:2px 7px;margin-top:2px;white-space:nowrap;flex-shrink:0}
+.q-num.task{color:var(--accent3);background:rgba(62,207,142,.12)}
+.q-title{font-size:14px;font-weight:600;flex:1;line-height:1.4}
+.chevron{color:var(--muted);font-size:16px;transition:transform .2s;flex-shrink:0;margin-top:2px}
+.card.open .chevron{transform:rotate(90deg)}
+
+.answer{display:none;padding:0 14px 13px;border-top:1px solid var(--border);margin-top:2px}
+.card.open .answer{display:block}
+.answer ul{list-style:none;padding:6px 0 0}
+.answer ul li{padding:5px 0 5px 18px;position:relative;font-size:14px;color:#c5c9de;border-bottom:1px solid rgba(255,255,255,.04);line-height:1.45}
+.answer ul li:last-child{border-bottom:none}
+.answer ul li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:11px;top:7px}
+.answer ul li strong{color:var(--text)}
+
+/* task answer */
+.cond-block{padding:10px 12px 8px;background:#12151f;border-radius:6px;margin:8px 0 10px;font-size:13px;color:#a0a4bc;line-height:1.6}
+.cond-block p{margin-bottom:4px}
+.cond-block p:last-child{margin-bottom:0}
+.sol-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent3);margin-bottom:6px}
+.sol-block{font-size:14px;color:#c5c9de;line-height:1.65}
+.sol-block p{margin-bottom:5px}
+.sol-block p:last-child{margin-bottom:0}
+.sol-block strong{color:var(--text)}
+.tbl-wrap{overflow-x:auto;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:rgba(79,142,247,.13);color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:7px 10px;border:1px solid var(--border);font-weight:700}
+td{padding:5px 10px;border:1px solid var(--border);color:#c5c9de;vertical-align:top;line-height:1.4}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+/* ── PICKER SCREEN ── */
+#picker-screen{display:none;padding:12px}
+#picker-screen h2{font-size:18px;font-weight:700;color:var(--accent);margin-bottom:6px;text-align:center}
+#picker-screen .picker-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px}
+.picker-section{margin-bottom:18px}
+.picker-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin-bottom:8px;padding:3px 10px;border-left:3px solid var(--accent2);background:rgba(232,93,117,.07);border-radius:0 6px 6px 0}
+.picker-grid{display:flex;flex-direction:column;gap:6px}
+.picker-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;transition:border .15s,background .15s;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.picker-item:hover{border-color:var(--accent)}
+.picker-item.selected-q1{border-color:var(--accent);background:rgba(79,142,247,.08)}
+.picker-item.selected-q2{border-color:var(--accentY);background:rgba(167,139,250,.08)}
+.picker-item.selected-task{border-color:var(--accent3);background:rgba(62,207,142,.08)}
+.picker-item.disabled{opacity:.38;cursor:not-allowed}
+.picker-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.badge-q1{background:rgba(79,142,247,.18);color:var(--accent)}
+.badge-q2{background:rgba(167,139,250,.18);color:var(--accentY)}
+.badge-task{background:rgba(62,207,142,.18);color:var(--accent3)}
+.picker-item-id{font-size:10px;font-weight:700;color:var(--accent);background:rgba(79,142,247,.12);border-radius:4px;padding:2px 6px;flex-shrink:0;margin-top:2px}
+.picker-item-id.task{color:var(--accent3);background:rgba(62,207,142,.12)}
+.picker-item-text{font-size:13px;line-height:1.4;flex:1;color:var(--text)}
+.pi-preview{margin-top:6px;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:5px;border-left:2px solid var(--border)}
+.pi-preview-line{font-size:12px;color:var(--muted);line-height:1.5;padding:1px 0}
+.pi-preview-line:not(:last-child){border-bottom:1px solid rgba(255,255,255,.04)}
+mark{background:rgba(255,224,102,.25);color:var(--hi);border-radius:2px;padding:0 1px}
+.picker-status-bar{position:-webkit-sticky;position:sticky;top:0;z-index:10;background:#181c2e;border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-12px -12px 14px -12px}
+.picker-slot{flex:1;min-width:80px;padding:7px 10px;border-radius:7px;border:1.5px dashed var(--border);font-size:12px;color:var(--muted);text-align:center;transition:all .2s}
+.picker-slot.filled-q1{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,.08);font-weight:700;border-style:solid}
+.picker-slot.filled-q2{border-color:var(--accentY);color:var(--accentY);background:rgba(167,139,250,.08);font-weight:700;border-style:solid}
+.picker-slot.filled-task{border-color:var(--accent3);color:var(--accent3);background:rgba(62,207,142,.08);font-weight:700;border-style:solid}
+.hidden{display:none!important}
+#no-results{text-align:center;color:var(--muted);padding:40px 0;font-size:15px;display:none}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{background:var(--border);border-radius:4px;height:4px;width:100%;margin-top:8px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent3);border-radius:4px;transition:width .5s linear}
+.progress-bar.warn{background:#EF9F27}
+.progress-bar.danger{background:var(--accent2)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 ГЭК «Бизнес и Управление» 2026 — Тренажёр</h1>
+  <div class="tabs" id="main-tabs">
+    <button class="tab-btn active" onclick="showTab('mgmt',this)">📚 Менеджмент (50)</button>
+    <button class="tab-btn" onclick="showTab('tasks',this)">🧮 Задачи (17)</button>
+  </div>
+  <input type="text" id="search" placeholder="🔍 Поиск..." oninput="filterCards()" autocomplete="off" spellcheck="false">
+  <div id="count"></div>
+  <div class="progress-wrap" id="timer-progress-wrap" style="display:none">
+    <div class="progress-bar" id="timer-progress" style="width:100%"></div>
+  </div>
+</header>
+
+<div id="exam-bar">
+  <span class="timer" id="timer">40:00</span>
+  <span class="exam-label" id="exam-label">2 вопроса + 1 задача</span>
+  <button class="btn" onclick="endExam()">⏹ Завершить</button>
+</div>
+
+<main>
+
+<div id="start-screen">
+  <h2>🎓 ГЭК</h2>
+  <p>Симулятор экзамена: случайные 2 вопроса по теории и 1 задача. Таймер 40 минут — как на реальном экзамене.</p>
+  <div class="start-btns">
+    <button class="btn" style="border-color:var(--accentY);color:var(--accentY)" onclick="openPicker()">🎯 Выбрать свои вопросы</button>
+    <button class="btn primary" onclick="startBrowse()">📖 Просмотр всех</button>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-num">50</div><div class="stat-lbl">теоретических</div></div>
+    <div class="stat"><div class="stat-num">17</div><div class="stat-lbl">задач</div></div>
+    <div class="stat"><div class="stat-num">40</div><div class="stat-lbl">минут</div></div>
+  </div>
+</div>
+
+<div id="done-screen">
+  <h2>✅ Готово!</h2>
+  <p id="done-msg"></p>
+  <div class="done-btns">
+    <button class="btn green" onclick="startExam()">▶ Случайный</button>
+    <button class="btn" style="border-color:var(--accentY);color:var(--accentY)" onclick="openPicker()">🎯 Выбрать</button>
+    <button class="btn primary" onclick="startBrowse()">📖 Просмотр</button>
+    <button class="btn" onclick="backHome()">🏠 Главная</button>
+  </div>
+</div>
+
+<div id="browse-wrap" style="display:none">
+  <div class="tab-panel active" id="panel-mgmt"></div>
+  <div class="tab-panel" id="panel-tasks"></div>
+</div>
+
+<div id="picker-screen">
+  <!-- sticky status bar -->
+  <div class="picker-status-bar">
+    <div class="picker-slot" id="slot-q1">Вопрос 1</div>
+    <div class="picker-slot" id="slot-q2">Вопрос 2</div>
+    <div class="picker-slot" id="slot-task">Задача</div>
+    <button class="btn green" id="picker-start-btn" onclick="startCustomExam()" disabled style="opacity:.4;cursor:not-allowed;min-width:80px;font-size:13px;padding:7px 12px">▶ Старт</button>
+    <button class="btn" onclick="backHome()" style="font-size:12px;padding:7px 10px">✕</button>
+  </div>
+  <h2>🎯 Выбери вопросы</h2>
+  <p class="picker-sub">Нажми: сначала <span style="color:var(--accent)">Вопрос 1</span>, потом <span style="color:var(--accentY)">Вопрос 2</span>, затем <span style="color:var(--accent3)">Задачу</span></p>
+  <input type="text" id="picker-search" placeholder="🔍 Поиск по вопросам и задачам..." oninput="filterPicker()" autocomplete="off" spellcheck="false" style="width:100%;padding:9px 13px;background:#12151f;border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;outline:none;margin-bottom:12px;box-sizing:border-box;transition:border .2s;-webkit-appearance:none;appearance:none" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'">
+  <div id="picker-theory-list"></div>
+  <div class="picker-section">
+    <div class="picker-section-title">🧮 Задачи</div>
+    <div class="picker-grid" id="picker-tasks-list"></div>
+  </div>
+</div>
+
+<div id="exam-wrap" style="display:none">
+  <div id="exam-content"></div>
+</div>
+
+</main>
+
+<script>
+const THEORY = [{"id": "ОМ-1", "q": "Опишите контроль в системе менеджмента: содержание и этапы процесса контроля.", "ans": ["<strong>Контроль</strong> — процесс сравнения фактических результатов с плановыми и принятия корректирующих мер.", "<strong>Виды:</strong> предварительный (до начала), текущий (в ходе), заключительный (после).", "<strong>Этапы:</strong> 1) Установление стандартов → 2) Измерение фактических результатов → 3) Сравнение с нормой → 4) Корректирующие действия.", "<strong>Принципы:</strong> своевременность, гибкость, экономичность, объективность."]}, {"id": "ОМ-2", "q": "Оцените особенности и роль лидерства в организации.", "ans": ["<strong>Лидерство</strong> — способность влиять на людей для достижения целей.", "<strong>Формальное</strong> лидерство — назначенный руководитель; <strong>неформальное</strong> — возникает стихийно.", "<strong>Роль:</strong> мотивация сотрудников, формирование видения, управление изменениями, создание команды.", "<strong>Источники власти:</strong> должность, экспертиза, харизма, вознаграждение, принуждение."]}, {"id": "ОМ-3", "q": "Раскройте сущность поведенческих теорий лидерства.", "ans": ["<strong>Идея:</strong> эффективность лидера определяется его поведением, а не личными чертами.", "<strong>Стили по Левину:</strong> авторитарный, демократический, попустительский (либеральный).", "<strong>Теория Блейка–Моутон (управленческая решётка):</strong> 5 стилей по осям «забота о производстве» / «забота о людях».", "<strong>Исследования Мичиганского ун-та:</strong> ориентация на задачу vs ориентация на сотрудника."]}, {"id": "ОМ-4", "q": "Дайте характеристику основных функций менеджмента.", "ans": ["<strong>Планирование</strong> — определение целей и путей их достижения.", "<strong>Организация</strong> — распределение ресурсов, создание структуры.", "<strong>Мотивация</strong> — побуждение сотрудников к деятельности.", "<strong>Контроль</strong> — отслеживание выполнения планов.", "(Доп.: <strong>координация</strong> — обеспечение согласованности действий.)"]}, {"id": "ОМ-5", "q": "Дайте характеристику факторов прямого и косвенного воздействия на организацию.", "ans": ["<strong>Прямого воздействия (ближняя среда):</strong> поставщики, потребители, конкуренты, государство, профсоюзы.", "<strong>Косвенного воздействия (дальняя среда, PEST):</strong> политика, экономика, социум, технологии.", "Прямые факторы влияют непосредственно и ощутимо; косвенные — через цепочку посредников."]}, {"id": "ОМ-6", "q": "Перечислите и опишите виды коммуникаций и их организацию на предприятии.", "ans": ["<strong>По направлению:</strong> вертикальные (сверху вниз / снизу вверх) и горизонтальные.", "<strong>По форме:</strong> устные, письменные, невербальные, электронные.", "<strong>Формальные</strong> (по официальным каналам) и <strong>неформальные</strong> (слухи, «виноградная лоза»).", "<strong>Процесс:</strong> отправитель → кодирование → канал → декодирование → получатель → обратная связь.", "<strong>Барьеры:</strong> семантические, психологические, технические, организационные."]}, {"id": "ОМ-7", "q": "Дайте определение понятия деловая карьера. Перечислите и раскройте виды карьеры.", "ans": ["<strong>Деловая карьера</strong> — поступательное продвижение личности в профессиональной деятельности.", "<strong>Вертикальная</strong> — продвижение вверх по иерархии.", "<strong>Горизонтальная</strong> — перемещение на параллельные позиции, расширение навыков.", "<strong>Центростремительная (скрытая)</strong> — приближение к ядру организации без формального роста.", "<strong>Внутриорганизационная</strong> / <strong>межорганизационная</strong>; <strong>специализированная</strong> / <strong>неспециализированная</strong>."]}, {"id": "ОМ-8", "q": "Раскройте сущность делегирования, принципов распределения полномочий в организации.", "ans": ["<strong>Делегирование</strong> — передача части полномочий и задач подчинённому; ответственность остаётся у руководителя.", "<strong>Полномочия</strong> — право принимать решения; <strong>ответственность</strong> — обязанность выполнять задачи.", "<strong>Принципы:</strong> соответствие ответственности полномочиям; единоначалие; предел полномочий; абсолютная ответственность.", "<strong>Барьеры:</strong> нежелание делегировать (страх ошибок), нежелание принимать (страх ответственности)."]}, {"id": "ОМ-9", "q": "Раскройте классификацию теорий мотивации и их актуальность в современных условиях.", "ans": ["<strong>Содержательные</strong> (ЧТО мотивирует): Маслоу (иерархия потребностей), Герцберг (двухфакторная), МакКлелланд (потребности достижения/власти/принадлежности).", "<strong>Процессуальные</strong> (КАК): Врум (теория ожидания), Адамс (теория справедливости), Портер–Лоулер.", "<strong>Актуальность:</strong> содержательные — для формирования соцпакета; процессуальные — для систем KPI и оценки."]}, {"id": "ОМ-10", "q": "Опишите факторы, влияющие на формирование организационных структур управления.", "ans": ["<strong>Внешние:</strong> технологии, рынок, конкуренция, законодательство.", "<strong>Внутренние:</strong> размер организации, стратегия, специализация, уровень централизации, культура.", "Чем крупнее и сложнее организация — тем формальнее и многоуровневее структура."]}, {"id": "ОМ-11", "q": "Раскройте ключевые элементы SWOT-анализа: оценка силы и слабости компании, её возможностей и угроз.", "ans": ["<strong>S (Strengths)</strong> — сильные стороны: внутренние конкурентные преимущества.", "<strong>W (Weaknesses)</strong> — слабые стороны: внутренние ограничения.", "<strong>O (Opportunities)</strong> — возможности: благоприятные внешние факторы.", "<strong>T (Threats)</strong> — угрозы: неблагоприятные внешние факторы.", "На пересечении строят стратегии: SO, ST, WO, WT."]}, {"id": "ОМ-12", "q": "В чём состоит сущность линейно-штабной организационной структуры управления: сущность, достоинства, недостатки, особенности применения.", "ans": ["<strong>Сущность:</strong> при линейных руководителях создаются штабные (аналитические) подразделения — советники без права отдавать приказы.", "<strong>Достоинства:</strong> глубокий анализ, разгрузка руководителя, специализация.", "<strong>Недостатки:</strong> рост аппарата, возможность конфликта «штаб–линия», нечёткость ответственности.", "<strong>Применение:</strong> крупные предприятия, требующие экспертной поддержки."]}, {"id": "ОМ-13", "q": "В чём состоит сущность линейно-функциональной организационной структуры управления: сущность, достоинства, недостатки, особенности применения.", "ans": ["<strong>Сущность:</strong> линейные руководители + функциональные отделы (бухгалтерия, HR, маркетинг), которые дают указания в пределах своей функции.", "<strong>Достоинства:</strong> специализация, высокая компетентность, чёткость функций.", "<strong>Недостатки:</strong> медленные коммуникации, «башни» отделов, слабая горизонтальная координация.", "<strong>Применение:</strong> средние и крупные стабильные компании."]}, {"id": "ОМ-14", "q": "Раскройте сущность ситуационных теорий лидерства.", "ans": ["<strong>Идея:</strong> нет одного лучшего стиля — эффективный лидер меняет стиль под ситуацию.", "<strong>Модель Фидлера:</strong> эффективность зависит от ориентации лидера и ситуационных переменных (отношения, задача, власть).", "<strong>Теория Херси–Бланшара (Ситуационное руководство):</strong> S1 Указание → S2 Продажа → S3 Участие → S4 Делегирование — в зависимости от зрелости сотрудника.", "<strong>Путь–цель (Хаус):</strong> лидер убирает препятствия на пути сотрудника к цели."]}, {"id": "ОМ-15", "q": "Раскройте эволюцию научных представлений о принципах менеджмента. Принципы А. Файоля.", "ans": ["<strong>Этапы:</strong> классическая школа (Тейлор, Файоль) → школа человеческих отношений (Мэйо) → системный/ситуационный подход (XX в.).", "<strong>14 принципов Файоля:</strong> разделение труда, власть и ответственность, дисциплина, единоначалие, единство направления, подчинение частных интересов общим, вознаграждение, централизация, иерархия, порядок, справедливость, стабильность, инициатива, корпоративный дух."]}, {"id": "ОМ-16", "q": "Дайте общую характеристику этапов процесса принятия управленческих решений.", "ans": ["1. <strong>Идентификация проблемы</strong> — распознать ситуацию, требующую решения.", "2. <strong>Сбор информации</strong> и анализ.", "3. <strong>Разработка альтернатив.</strong>", "4. <strong>Оценка и выбор</strong> оптимального варианта.", "5. <strong>Реализация</strong> решения.", "6. <strong>Контроль и оценка</strong> результата."]}, {"id": "ОМ-17", "q": "Раскройте факторы, влияющие на эффективность принятия управленческих решений.", "ans": ["<strong>Личностные:</strong> опыт, интуиция, уровень знаний, склонность к риску.", "<strong>Информационные:</strong> полнота, достоверность, своевременность данных.", "<strong>Средовые:</strong> неопределённость, дефицит времени, давление.", "<strong>Организационные:</strong> централизация, культура, стиль руководства, наличие экспертов."]}, {"id": "ОМ-18", "q": "Проанализируйте причины и последствия конфликтов в организациях.", "ans": ["<strong>Причины:</strong> нехватка ресурсов, различные цели, разные ценности, плохая коммуникация, взаимозависимость задач.", "<strong>Виды:</strong> внутриличностный, межличностный, личность–группа, межгрупповой.", "<strong>Последствия позитивные:</strong> выявление проблем, инновации, сплочённость.", "<strong>Последствия негативные:</strong> снижение продуктивности, текучесть, стресс, разрушение команды."]}, {"id": "ОМ-19", "q": "Опишите способы разрешения конфликтов в коллективе.", "ans": ["<strong>Уклонение</strong> — избежать ситуации.", "<strong>Сглаживание</strong> — акцент на единстве, преуменьшение разногласий.", "<strong>Принуждение</strong> — использование власти для навязывания решения.", "<strong>Компромисс</strong> — взаимные уступки.", "<strong>Сотрудничество</strong> — совместный поиск взаимовыгодного решения (наиболее эффективно).", "Структурные методы: разъяснение требований, координация, общие цели, система вознаграждений."]}, {"id": "ОМ-20", "q": "Раскройте процессный, системный и ситуационный подходы к менеджменту.", "ans": ["<strong>Процессный</strong> — управление как непрерывная цепь взаимосвязанных функций (планирование → организация → мотивация → контроль).", "<strong>Системный</strong> — организация как открытая система: вход (ресурсы) → процесс → выход (результат) + обратная связь со средой.", "<strong>Ситуационный</strong> — нет универсального рецепта: оптимальный метод определяется конкретными обстоятельствами."]}, {"id": "ОМ-21", "q": "Раскройте сущность и характеристики организационной культуры. Факторы, определяющие культуру организации.", "ans": ["<strong>Определение:</strong> система ценностей, норм, убеждений, разделяемых членами организации.", "<strong>Уровни (Шейн):</strong> артефакты (видимое) → ценности (декларируемое) → базовые предположения (скрытое).", "<strong>Факторы формирования:</strong> история и традиции, личность основателей, стратегия, внешняя среда, поведение руководства.", "<strong>Функции:</strong> интеграция, регуляция поведения, мотивация, формирование имиджа."]}, {"id": "ОМ-22", "q": "Опишите роли руководителя по Минцбергу.", "ans": ["<strong>Межличностные (3):</strong> Главный руководитель, Лидер, Связующее звено.", "<strong>Информационные (3):</strong> Приёмник информации, Распространитель, Представитель.", "<strong>Решенческие (4):</strong> Предприниматель, Устраняющий нарушения, Распределитель ресурсов, Переговорщик."]}, {"id": "ОМ-23", "q": "Опишите подход к менеджменту на основе выделения различных школ.", "ans": ["<strong>Научного управления (Тейлор, 1885–1920):</strong> нормирование труда, хронометраж, сдельная оплата.", "<strong>Административная (Файоль, Вебер):</strong> принципы управления, бюрократия.", "<strong>Человеческих отношений (Мэйо, Фоллетт):</strong> неформальные группы, психологический климат.", "<strong>Поведенческая (Маслоу, МакГрегор):</strong> мотивация, теории X и Y.", "<strong>Количественная:</strong> математические модели и оптимизация."]}, {"id": "ОМ-24", "q": "Опишите средний и низовой уровни управления фирмой (Middle и Lower Management).", "ans": ["<strong>Middle Management (средний):</strong> начальники отделов, цехов, менеджеры подразделений. Транслируют решения топ-менеджмента вниз, координируют работу, готовят информацию для руководства.", "<strong>Lower Management (низовой / операционный):</strong> мастера, бригадиры, супервайзеры. Руководят непосредственными исполнителями, контролируют ежедневные задачи.", "Lower — наибольшее число руководителей; рутинные решения; прямой контакт с персоналом."]}, {"id": "ОМ-25", "q": "Раскройте факторы успешной деятельности организации.", "ans": ["<strong>Выживаемость</strong> — способность адаптироваться к изменениям внешней среды.", "<strong>Результативность и эффективность</strong> — достижение целей с оптимальными затратами.", "<strong>Производительность</strong> — соотношение выходного продукта к входным ресурсам.", "<strong>Реализация</strong> — практическое воплощение стратегии через мотивированных сотрудников.", "<strong>Ключевые ФУ по Питерсу и Уотерману:</strong> ориентация на действие, близость к клиенту, автономия и предприимчивость, уважение к людям."]}, {"id": "СМ-1", "q": "Раскройте японскую модель менеджмента, её характерные черты.", "ans": ["<strong>Пожизненный найм</strong> — сотрудник работает в одной компании до пенсии.", "<strong>Оплата по старшинству</strong> — зарплата зависит от стажа и возраста.", "<strong>Коллективизм:</strong> групповое принятие решений (немаваши / рингисэй), командная ответственность.", "<strong>Непрерывное совершенствование — Кайдзен.</strong>", "<strong>Внутренние профсоюзы</strong> (компанейские); акцент на лояльности и гармонии."]}, {"id": "СМ-2", "q": "Охарактеризуйте этапы исследований Г. Хофстеде, их результаты.", "ans": ["<strong>IBM-исследование (1967–1973):</strong> опрос 116 000 сотрудников в 72 странах.", "<strong>4 изначальных измерения:</strong> Дистанция власти (PDI), Индивидуализм/коллективизм (IDV), Маскулинность/феминность (MAS), Избегание неопределённости (UAI).", "<strong>Позднее добавлены:</strong> Долгосрочная ориентация (LTO) и Снисходительность/сдержанность (IVR).", "<strong>Вывод:</strong> культура страны значимо влияет на менеджмент и поведение в организации."]}, {"id": "СМ-3", "q": "Охарактеризуйте измерение культуры Ф. Тромпенаарсом.", "ans": ["<strong>7 измерений:</strong>", "Универсализм vs Партикуляризм (правила vs отношения).", "Индивидуализм vs Коммунитаризм.", "Нейтральность vs Эмоциональность.", "Специфичность vs Диффузность (рабочее = личное?).", "Достижение vs Предписание (статус = заслуга или происхождение?).", "Последовательное vs Синхронное время.", "Внутренний vs Внешний контроль (природа)."]}, {"id": "МЧР-1", "q": "Дайте определение понятия адаптации персонала. Раскройте этапы процесса адаптации персонала.", "ans": ["<strong>Адаптация</strong> — процесс приспособления нового сотрудника к условиям организации.", "<strong>Виды:</strong> профессиональная, социальная, психологическая, организационная.", "<strong>Этапы:</strong> 1) Оценка готовности → 2) Ориентация (знакомство) → 3) Непосредственная адаптация (испытательный срок) → 4) Функционирование (полная интеграция)."]}, {"id": "МЧР-2", "q": "Дайте определение понятия кадровая политика, перечислите и раскройте этапы построения кадровой политики.", "ans": ["<strong>Кадровая политика</strong> — система принципов и правил работы с персоналом, определяющая стратегию HR.", "<strong>Виды:</strong> пассивная, реактивная, превентивная, активная.", "<strong>Этапы построения:</strong> 1) Анализ состояния HR → 2) Определение целей → 3) Разработка принципов → 4) Нормативное закрепление → 5) Реализация → 6) Контроль и оценка."]}, {"id": "МЧР-3", "q": "Дайте определение понятия аттестация персонала и раскройте виды аттестационной оценки.", "ans": ["<strong>Аттестация</strong> — официальная процедура оценки соответствия сотрудника занимаемой должности.", "<strong>Виды по периодичности:</strong> очередная (плановая), внеочередная (по инициативе).", "<strong>Методы оценки:</strong> рейтинговые шкалы, МВО (по целям), 360°, ассессмент-центр, тестирование, интервью.", "<strong>Результат:</strong> соответствует / соответствует условно / не соответствует должности."]}, {"id": "ПМ-1", "q": "Раскройте сущность и состав производственной инфраструктуры предприятия.", "ans": ["<strong>Производственная инфраструктура</strong> — совокупность подразделений, обеспечивающих основное производство.", "<strong>Состав:</strong> инструментальное хоз-во, ремонтное хоз-во, энергетическое хоз-во, транспортное хоз-во, складское хоз-во.", "Обеспечивает бесперебойность производственного процесса, техническое обслуживание и снабжение."]}, {"id": "ПМ-2", "q": "Опишите этапы развития производственного менеджмента как науки.", "ans": ["<strong>I (до 1880):</strong> кустарное производство, мастера-ремесленники.", "<strong>II (1880–1930 — Тейлоризм):</strong> научная организация труда, стандартизация, конвейер Форда.", "<strong>III (1930–1960 — Статистическое управление качеством):</strong> контроль качества, Деминг.", "<strong>IV (1960–1990 — Автоматизация):</strong> ЧПУ, ERP, Lean, Toyota Production System.", "<strong>V (с 1990 — Цифровизация):</strong> Industry 4.0, IoT, гибкие производства."]}, {"id": "ПМ-3", "q": "Раскройте сущность системы «Канбан» как механизм оперативного управления производством и системы «5S» как способ обеспечения качественной работы.", "ans": ["<strong>Канбан</strong> — система вытягивающего производства; карточки-сигналы регулируют перемещение деталей «точно в срок» (JIT). Минимизирует запасы.", "<strong>5S</strong> — методология организации рабочего места:", "Сортировка (Seiri) → Соблюдение порядка (Seiton) → Содержание в чистоте (Seiso) → Стандартизация (Seiketsu) → Совершенствование/дисциплина (Shitsuke).", "Цель 5S: снижение потерь, безопасность, рост производительности."]}, {"id": "ИМ-1", "q": "Раскройте содержание и особенности этапов жизненного цикла инновации.", "ans": ["1. <strong>Зарождение идеи</strong> (фундаментальные исследования).", "2. <strong>Разработка</strong> (НИОКР, опытные образцы).", "3. <strong>Внедрение</strong> (коммерциализация, выход на рынок).", "4. <strong>Рост</strong> (расширение рынка, масштабирование).", "5. <strong>Зрелость</strong> (насыщение, стабилизация прибыли).", "6. <strong>Упадок / замена</strong> новой инновацией."]}, {"id": "ИМ-2", "q": "Охарактеризуйте основные источники финансирования инновационной деятельности предприятия и оцените их преимущества и ограничения.", "ans": ["<strong>Собственные средства</strong> (прибыль, амортизация) — независимость, нет долга; ограничен объём.", "<strong>Банковский кредит</strong> — доступность; высокая стоимость, нужен залог.", "<strong>Венчурный капитал</strong> — крупные инвестиции; потеря доли контроля.", "<strong>Государственные гранты и субсидии</strong> — бесплатно; конкурс, бюрократия.", "<strong>Краудфандинг</strong> — широкая аудитория; нет гарантий сбора."]}, {"id": "ИМ-3", "q": "Раскройте содержание и этапы инновационного процесса на предприятии.", "ans": ["1. <strong>Генерация идей</strong> (мозговой штурм, анализ рынка).", "2. <strong>Оценка и отбор идей</strong> (технико-экономическая экспертиза).", "3. <strong>НИОКР</strong> — разработка и тестирование прототипа.", "4. <strong>Подготовка производства</strong> (технологии, оборудование).", "5. <strong>Коммерциализация</strong> — вывод инновации на рынок.", "6. <strong>Диффузия</strong> — распространение и тиражирование."]}, {"id": "УП-1", "q": "Раскройте сущность и особенности управления продолжительностью проекта.", "ans": ["<strong>Цель:</strong> завершить проект в срок.", "<strong>Инструменты:</strong> WBS (иерархическая структура работ), диаграмма Гантта, метод критического пути (CPM), PERT.", "<strong>Критический путь</strong> — наидлиннейшая цепочка задач; задержка = задержка всего проекта.", "<strong>Резерв времени (float)</strong> — допустимое смещение некритических задач.", "Процессы: определение → последовательность → оценка ресурсов → оценка длительности → расписание → контроль."]}, {"id": "УП-2", "q": "Раскройте сущность и основные принципы управления стоимостью проекта.", "ans": ["<strong>Управление стоимостью</strong> — планирование, оценка и контроль бюджета проекта.", "<strong>Принципы:</strong> полнота учёта затрат, ранняя оценка, экономия ресурсов, контроль освоенного объёма (EVM).", "<strong>EVM-показатели:</strong> PV (плановая стоимость), EV (освоенный объём), AC (фактические затраты); отклонения CV, SV.", "Процессы: оценка стоимости → формирование бюджета → контроль стоимости."]}, {"id": "УК-1", "q": "Охарактеризуйте национальную систему сертификации в Республике Молдова.", "ans": ["<strong>Регулятор:</strong> Национальный орган по метрологии и стандартизации — MOLDAC (аккредитация), ISM (стандартизация).", "<strong>Виды сертификации:</strong> обязательная (безопасность, здоровье) и добровольная.", "<strong>Основа:</strong> соответствие стандартам ISO, EN, SM (молдавские стандарты).", "Молдова ориентирована на гармонизацию с нормами ЕС в рамках Соглашения об ассоциации."]}, {"id": "УК-2", "q": "Раскройте основные принципы всеобщего управления качеством (TQM).", "ans": ["1. <strong>Ориентация на потребителя</strong> — качество = соответствие ожиданиям клиента.", "2. <strong>Лидерство руководства.</strong>", "3. <strong>Вовлечённость персонала.</strong>", "4. <strong>Процессный подход.</strong>", "5. <strong>Непрерывное улучшение (Кайдзен/PDCA).</strong>", "6. <strong>Принятие решений на основе фактов.</strong>", "7. <strong>Взаимовыгодные отношения с поставщиками.</strong>"]}, {"id": "УР-1", "q": "Раскройте сущность предпринимательского риска и назовите основные причины рисков в предпринимательстве.", "ans": ["<strong>Предпринимательский риск</strong> — вероятность возникновения потерь или недополучения доходов в ходе деловой деятельности.", "<strong>Причины:</strong> неопределённость среды, недостаток информации, человеческий фактор, изменения законодательства, конкуренция.", "<strong>Функции риска:</strong> стимулирующая (инновации), защитная, аналитическая."]}, {"id": "УР-2", "q": "Перечислите и охарактеризуйте основные виды внешних предпринимательских рисков.", "ans": ["<strong>Политический</strong> — нестабильность, национализация, смена власти.", "<strong>Экономический</strong> — инфляция, курс валют, рецессия.", "<strong>Правовой</strong> — изменения в законодательстве, налогах.", "<strong>Природный / экологический</strong> — стихийные бедствия, экологические требования.", "<strong>Технологический</strong> — устаревание технологий, кибератаки.", "<strong>Рыночный</strong> — изменение спроса, действия конкурентов."]}, {"id": "КМ-1", "q": "Перечислите модели корпоративного управления и их элементы.", "ans": ["<strong>Англо-американская (аутсайдерская):</strong> дисперсная собственность, сильный фондовый рынок, акцент на акционерах.", "<strong>Немецкая (инсайдерская):</strong> концентрированная собственность, банки, двухуровневый совет (наблюдательный + правление), работники в совете.", "<strong>Японская (кейрецу):</strong> перекрёстное владение, главный банк, пожизненный найм топ-менеджеров.", "<strong>Элементы КУ:</strong> совет директоров, акционеры, аудит, прозрачность, права стейкхолдеров."]}, {"id": "КМ-2", "q": "Раскройте основные элементы англо/американской модели корпоративного управления.", "ans": ["<strong>Однопалатный совет директоров</strong> (executive + independent directors).", "<strong>Дисперсная собственность</strong> — много мелких акционеров; рынок — механизм контроля.", "<strong>Рынок корпоративного контроля</strong> — M&A и враждебные поглощения как дисциплина менеджмента.", "<strong>Прозрачность и раскрытие информации</strong> — обязательная отчётность (SEC/биржи).", "<strong>Акцент на краткосрочной прибыли</strong> и доходности акционеров (EPS, dividends)."]}, {"id": "ПМБ-1", "q": "Назовите и охарактеризуйте уровни и виды планирования.", "ans": ["<strong>По горизонту:</strong> стратегическое (3–5+ лет), тактическое (1 год), оперативное (день–квартал).", "<strong>По охвату:</strong> корпоративное, бизнес-единицы, функциональное (маркетинг, HR, финансы).", "<strong>По форме:</strong> директивное (обязательное) / индикативное (ориентирующее).", "В малом бизнесе доминирует <strong>оперативное</strong> и <strong>тактическое</strong> планирование."]}, {"id": "ПМБ-2", "q": "Охарактеризуйте методы планирования деятельности предприятия.", "ans": ["<strong>Балансовый</strong> — обеспечение равновесия ресурсов и потребностей.", "<strong>Нормативный</strong> — использование норм и нормативов (расход материала, время).", "<strong>Расчётно-аналитический</strong> — анализ прошлых данных + прогноз.", "<strong>Экономико-математический</strong> — оптимизационные модели, линейное программирование.", "<strong>Программно-целевой</strong> — планирование под конкретную цель/программу."]}, {"id": "ММБ-1", "q": "Охарактеризуйте роль предпринимателя (менеджера) в системе управления малым бизнесом и его влияние на эффективность деятельности.", "ans": ["В малом бизнесе предприниматель = собственник + стратег + операционный менеджер.", "<strong>Функции:</strong> постановка целей, принятие решений, управление ресурсами, мотивация команды, связи с клиентами и поставщиками.", "<strong>Личные качества:</strong> инициативность, риск-ориентированность, гибкость, коммуникабельность.", "Качество управления = ключевой фактор выживания малого бизнеса (до 80% закрытий — управленческие ошибки)."]}, {"id": "ММБ-2", "q": "Объясните особенности принятия решений в малом бизнесе в условиях ограниченных ресурсов.", "ans": ["<strong>Особенности:</strong> скорость реакции важнее формальных процедур; решения принимаются единолично или в малой группе.", "<strong>Ограничения:</strong> нехватка финансов, времени, информации, квалифицированных кадров.", "<strong>Подходы:</strong> интуиция + опыт, анализ ABC/80-20, минимизация рисков, краткосрочный горизонт.", "Важны: приоритизация задач, гибкость, бережливость (lean-мышление)."]}, {"id": "ММБ-3", "q": "Объясните влияние размера предприятия на стиль и методы управления в малом бизнесе.", "ans": ["<strong>Малое предприятие:</strong> неформальная структура, прямые коммуникации, авторитарный или патерналистский стиль, гибкость.", "<strong>С ростом размера:</strong> формализация → появление иерархии → делегирование → бюрократизация.", "В малом бизнесе — личный контроль; в крупном — системы KPI и отчётности.", "<strong>Вывод:</strong> малый размер = скорость и гибкость, но ограниченная специализация и ресурсы."]}];
+const TASKS = [{"id": "З-1", "q": "Задача 1. Стратегия развития отдела — уровень компетентности сотрудников", "cond": ["Руководителю отдела поручили разработать стратегию развития. В отделе 5 сотрудников с разным уровнем компетентности.", "Сотрудники:", "1. Анна — высокая компетентность, высокая мотивация.", "2. Иван — высокая компетентность, низкая мотивация.", "3. Мария — низкая компетентность, высокая мотивация.", "4. Сергей — средняя компетентность, средняя мотивация.", "5. Олег — новичок."], "ans": ["<strong>Стратегия развития отдела</strong>", "Подход по матрице «Компетентность — Мотивация»:", "1. Анна — делегировать сложные задачи, привлекать к стратегии, дать свободу.", "2. Иван — провести беседу, выяснить причины, дать новые вызовы и признание.", "3. Мария — назначить наставника, активно обучать, постепенно усложнять задачи.", "4. Сергей — поставить чёткие цели, направить на обучение.", "5. Олег — внедрить программу адаптации и назначить наставника.", "<strong>Общие шаги:</strong>", "1. Провести индивидуальные встречи со всеми.", "2. Запустить наставничество.", "3. Составить личные планы развития.", "Такой подход позволит быстро поднять общий уровень отдела."]}, {"id": "З-2", "q": "Задача 2. Численность работников и производительность труда", "cond": ["Предприятие планирует выпуск 24 000 изделий в год.", "Дано:", "• Норма времени на 1 изделие — 2,5 часа", "• Годовой фонд рабочего времени одного работника — 1800 часов", "• Коэффициент выполнения норм — 1,1", "• В базовом году произведено 20 000 изделий при численности 10 человек", "Требуется:", "1. Рассчитать численность работников", "2. Определить производительность труда в базовом и плановом периоде", "3. Найти темп роста производительности труда"], "ans": ["1. Численность работников", "Трудоёмкость: 24 000 × 2,5 = 60 000 ч.", "Эффективный фонд одного работника: 1800 × 1,1 = 1980 ч.", "Численность: 60 000 / 1980 = 30,3 → Округляем: <strong>31 работник.</strong>", "2. Производительность труда", "Базовый период: 20 000 / 10 = <strong>2000 изделий</strong> на 1 работника.", "Плановый период: 24 000 / 31 = <strong>774 изделия</strong> на 1 работника.", "3. Темп роста производительности", "774 / 2000 × 100% = <strong>38,7%.</strong>", "<strong>Вывод:</strong> производительность труда снизилась, так как плановая численность значительно выше базовой."]}, {"id": "З-3", "q": "Задача 3. Ремонтный цех — трудоёмкость, численность, ФЗП, цена услуг", "cond": ["На предприятии есть ремонтный цех.", "Дано:", "• Количество станков — 20", "• Ремонтная сложность одного станка — 30 единиц", "• 1 средний ремонт — 10 ч; 2 малых — по 4 ч", "• Годовой фонд рабочего времени — 1850 часов", "• Часовая тарифная ставка — 150 лей", "• Плановая рентабельность цеха — 5%", "Требуется:", "1. Рассчитать трудоёмкость работ", "2. Определить численность работников цеха", "3. Рассчитать фонд заработной платы", "4. Определить внутрифирменную цену услуг цеха"], "ans": ["1. Трудоёмкость работ", "На 1 станок: 10 + 2 × 4 = 18 часов.", "С учётом ремонтной сложности: 18 × 30 = 540 часов на 1 станок.", "На 20 станков: 540 × 20 = <strong>10 800 часов.</strong>", "2. Численность работников", "10 800 / 1850 = 5,84 → Округляем: <strong>6 работников.</strong>", "3. Фонд заработной платы", "ФЗП = 10 800 × 150 = <strong>1 620 000 лей.</strong>", "4. Внутрифирменная цена услуг цеха", "С рентабельностью 5%: 1 620 000 × 1,05 = <strong>1 701 000 лей.</strong>", "<strong>Вывод:</strong> для обслуживания ремонтного цеха требуется 6 работников; цена услуг с учётом прибыли составит — 1 701 000 лей."]}, {"id": "З-4", "q": "Задание 4. Определить тип власти менеджера", "cond": ["Задание: Определить, какой тип власти использует менеджер.", "Примеры ситуаций:", "1. Руководитель отдела повышает сотруднику зарплату за достижение плана.", "2. Директор предупреждает, что при нарушении сроков будет вынужден объявить выговор.", "3. Команда следует рекомендациям менеджера, потому что признаёт его профессиональные знания.", "4. Сотрудники стараются не разочаровать менеджера, так как считают его своим авторитетом.", "5. Руководитель требует подчинения, так как занимает официальную должность."], "ans": ["1. <strong>Власть вознаграждения</strong> — руководитель влияет через поощрение (повышение зарплаты за результат).", "2. <strong>Власть принуждения</strong> — влияние через угрозу наказания (выговор за нарушение сроков).", "3. <strong>Экспертная власть</strong> — сотрудники подчиняются, признавая профессиональную компетентность менеджера.", "4. <strong>Эталонная власть (референтная)</strong> — подчинение основано на уважении и желании соответствовать авторитету.", "5. <strong>Законная власть (легитимная)</strong> — власть, закреплённая официальной должностью в организации."]}, {"id": "З-5", "q": "Задача 5. Открытие кофейни — срок окупаемости и риски", "cond": ["Планируется открытие кофейни. Инвестиции — 150 000 лей.", "Аренда — 20 000 лей/мес. Средний чек — 70 лей. Поток — 100 чел./день.", "Требуется:", "– определить срок окупаемости проекта;", "– выявить и оценить ключевые риски;", "– предложить управленческие решения."], "ans": ["Выручка в день: 70 × 100 = 7 000 лей.", "Выручка в месяц: 7 000 × 30 = 210 000 лей.", "Прибыль (до прочих расходов): 210 000 − 20 000 = 190 000 лей.", "Срок окупаемости: 150 000 / 190 000 ≈ 0,79 месяца ≈ <strong>1 месяц.</strong>", "Примечание: расчёт приблизительный — не учтены зарплаты, закупка, коммуналка, налоги.", "<strong>Ключевые риски:</strong> низкий поток клиентов, высокая аренда, конкуренция, рост цен на продукты, неудачное расположение.", "<strong>Управленческие решения:</strong> выбрать проходимое место, контролировать расходы, высокомаржинальное меню, реклама в соцсетях, акции и бонусы."]}, {"id": "З-6", "q": "Задача 6. Коэффициент выбытия и текучести кадров", "cond": ["Среднесписочная численность работников за год — 600 чел.", "В течение года:", "• Уволены по собственному желанию — 37 чел.", "• Уволены за нарушение трудовой дисциплины — 5 чел.", "• Ушли на пенсию — 11 чел.", "• Поступили в учебные заведения — 13 чел.", "• Переведены на другие должности/подразделения — 30 чел.", "Требуется:", "1. Коэффициент выбытия (%)", "2. Коэффициент текучести кадров (%)"], "ans": ["Число выбывших: 37 + 5 + 11 + 13 = 66 чел.", "(Переведённые внутри предприятия — 30 чел. — НЕ включаются в выбытие)", "1. Коэффициент оборота по выбытию:", "Квыб = 66 / 600 × 100% = <strong>11%</strong>", "2. Коэффициент текучести кадров (только уволенные «по вине» работника):", "Уволены по собственному желанию + за нарушение дисциплины = 37 + 5 = 42 чел.", "Ктек = 42 / 600 × 100% = <strong>7%</strong>"]}, {"id": "З-7", "q": "Задание 7. Сравнительная таблица моделей менеджмента", "cond": ["Систематизировать знания в области различных моделей менеджмента.", "Заполнить таблицу сравнения Американской и Японской моделей менеджмента."], "ans": ["Аспект менеджмента │ Американская модель │ Японская модель", "Ориентация управления │ На отдельную личность │ На группу", "Организационная структура │ Строго формализованная структура │ Нестандартная, гибкая структура", "Характер принятия решения │ Индивидуальный │ Коллективный", "Характер ответственности │ Индивидуальный │ Коллективный", "Характер контроля │ Индивидуальный, по чётко формализованной процедуре │ Коллективный, неформальный", "Критерий оценки руководителя │ Профессионализм и инициатива │ Умение координировать деятельность подчинённых", "Критерий оплаты труда │ По индивидуальным достижениям │ По показателям работы группы и служебному стажу", "Характер отношений с подчинёнными │ Формальный │ Личные неформальные отношения", "Характер занятости в фирме │ Найм на короткий срок │ Долгосрочная занятость (пожизненный найм)"]}, {"id": "З-8", "q": "Задание 8. Сравнение стратегий развития предприятия", "cond": ["Предприятию предлагаются 2 стратегии развития:", "– расширение ассортимента", "– снижение цены на 10%", "Исходные данные: цена — 100 лей; объём — 500 ед.; себестоимость — 70 лей.", "Требуется: определить прибыль по каждой стратегии и выбрать наиболее выгодную."], "ans": ["Стратегия 1: Расширение ассортимента", "Прибыль с единицы: 100 − 70 = 30 лей.", "Общая прибыль: 30 × 500 = <strong>15 000 лей.</strong>", "Стратегия 2: Снижение цены на 10%", "Новая цена: 100 − 10% = 90 лей.", "Прибыль с единицы: 90 − 70 = 20 лей.", "Общая прибыль: 20 × 500 = <strong>10 000 лей.</strong>", "<strong>Вывод:</strong> выгоднее стратегия расширения ассортимента — прибыль 15 000 лей, а при снижении цены — 10 000 лей."]}, {"id": "З-9", "q": "Задание 9. Расчёт полной себестоимости и цены продукции", "cond": ["Дано:", "• Основные материалы — 120 лей", "• Вспомогательные материалы — 30 лей", "• Норма времени — 1,5 часа", "• Часовая тарифная ставка — 80 лей", "• Премия — 25%", "• Дополнительная зарплата — 10%", "• Отчисления — 30%", "• Общепроизводственные расходы — 200% от основной зарплаты", "• Общехозяйственные расходы — 150% от основной зарплаты", "• Плановая прибыль — 20%", "Требуется:", "1. Рассчитать полную себестоимость изделия", "2. Определить цену продукции без налогов", "3. Сделать вывод о структуре затрат"], "ans": ["1. Основная зарплата: 1,5 × 80 = 120 лей.", "2. Премия: 120 × 25% = 30 лей. → Зарплата с премией: 120 + 30 = 150 лей.", "3. Дополнительная зарплата: 150 × 10% = 15 лей.", "4. Отчисления: (150 + 15) × 30% = 49,5 лей.", "5. Общепроизводственные расходы: 120 × 200% = 240 лей.", "6. Общехозяйственные расходы: 120 × 150% = 180 лей.", "7. Полная себестоимость:", "120 + 30 + 150 + 15 + 49,5 + 240 + 180 = <strong>784,5 лей.</strong>", "8. Цена без налогов:", "Прибыль: 784,5 × 20% = 156,9 лей.", "Цена: 784,5 + 156,9 = <strong>941,4 лей.</strong>", "<strong>Вывод:</strong> основную часть затрат составляют накладные расходы — общепроизводственные (240 лей) и общехозяйственные (180 лей), рассчитанные от основной зарплаты (120 лей)."]}, {"id": "З-10", "q": "Задание 10. Выход нового конкурента — стратегия поведения", "cond": ["На рынок вышел новый конкурент: цена ниже на 15%, ассортимент шире.", "Предложите стратегию поведения, конкурентные преимущества, оцените риски."], "ans": ["<strong>Стратегия поведения:</strong> не снижать цену резко, а сделать упор на качество, сервис, бонусы, удобство покупки и уникальные товары.", "<strong>Конкурентные преимущества:</strong> лучшее обслуживание, программа лояльности, быстрая доставка, качество продукции, индивидуальный подход.", "<strong>Риски:</strong> потеря части клиентов, снижение прибыли, необходимость дополнительных расходов на рекламу и развитие ассортимента."]}, {"id": "З-11", "q": "Задание 11. Прибыль, рентабельность и эффект снижения себестоимости", "cond": ["Предприятие производит 1000 единиц в месяц.", "Себестоимость единицы: материальные затраты — 20 лей, оплата труда — 15 лей, прочие — 10 лей.", "Отпускная цена — 60 лей.", "Требуется:", "– определить величину прибыли предприятия;", "– рассчитать уровень рентабельности продукции;", "– оценить экономический эффект от снижения себестоимости на 10%."], "ans": ["Себестоимость единицы: 20 + 15 + 10 = 45 лей.", "Прибыль с единицы: 60 − 45 = 15 лей.", "Общая прибыль: 15 × 1000 = <strong>15 000 лей.</strong>", "Рентабельность: 15 / 45 × 100% = <strong>33,3%.</strong>", "Эффект снижения затрат на 10%:", "Новая себестоимость: 45 − 10% = 40,5 лей.", "Новая прибыль с единицы: 60 − 40,5 = 19,5 лей.", "Новая общая прибыль: 19,5 × 1000 = 19 500 лей.", "Дополнительная прибыль: 19 500 − 15 000 = <strong>4 500 лей.</strong>", "<strong>Вывод:</strong> снижение затрат на 10% увеличит прибыль на 4 500 лей в месяц."]}, {"id": "З-12", "q": "Задание 12. Неформальный лидер — стратегия взаимодействия", "cond": ["Вы менеджер. В коллективе есть неформальный лидер с вдвое большим опытом. Сотрудники идут к нему за советом, а не к вам.", "Вы планируете расширить деятельность фирмы и изменить структуру управления. Лидер против перемен.", "Разработайте стратегию взаимодействия. Выберите одну из альтернатив:", "– Уволить несогласного лидера;", "– Проигнорировать его мнение;", "– Привлечь на свою сторону;", "– Прочее (обосновать)."], "ans": ["<strong>Рекомендуемая стратегия:</strong> Привлечь неформального лидера на свою сторону.", "<strong>Обоснование:</strong> Увольнение создаст конфликт и снизит лояльность коллектива. Игнорирование — риск скрытого саботажа перемен. Привлечение лидера позволяет использовать его авторитет и опыт, снизить сопротивление изменениям и обеспечить поддержку коллектива.", "<strong>Практические шаги:</strong> провести личную беседу, выслушать опасения, предложить роль консультанта в реализации изменений, учесть ценные замечания. Это превратит потенциального оппонента в союзника."]}, {"id": "З-13", "q": "Задание 13. Менеджмент как наука и как искусство", "cond": ["Определите черты менеджмента, свойственные ему как науке и как искусству, используя характеристики:", "1. Концепция управления", "2. Человек как субъект управления", "3. Научные знания", "4. Ситуационный подход к управлению", "5. Принципы управления", "6. Творческий характер управления", "7. Взаимоотношения между людьми", "8. Моделирование и количественные измерения"], "ans": ["<strong>Менеджмент как наука:</strong> 1, 3, 4, 5, 8.", "<strong>Менеджмент как искусство:</strong> 2, 4, 6, 7.", "Примечание: №4 — «ситуационный подход» является гибридным: как требует как научных знаний, так и интуиции, опыта и адаптивности."]}, {"id": "З-14", "q": "Задание 14. Кафе «Молодёжное» — плановый фонд заработной платы", "cond": ["Кафе работает по непрерывной неделе с 8:00 до 20:00 (12 часов в день).", "Последний день каждого месяца — санитарный.", "Ежедневно: 3 кассира-продавца и 4 официанта.", "• Тарифная ставка кассира-продавца — 30 лей/ч", "• Тарифная ставка официанта — 25 лей/ч", "• Дополнительная заработная плата — 20%", "Определите плановый годовой фонд заработной платы обслуживающего персонала."], "ans": ["Рабочих дней в году: 365 − 12 (санитарных) = 353 дня.", "Часов в смену: 12 часов.", "Основная зарплата кассиров-продавцов:", "3 чел. × 12 ч × 353 дня × 30 лей = <strong>381 240 лей.</strong>", "Основная зарплата официантов:", "4 чел. × 12 ч × 353 дня × 25 лей = <strong>423 600 лей.</strong>", "Итого основная зарплата: 381 240 + 423 600 = <strong>804 840 лей.</strong>", "Дополнительная зарплата (20%): 804 840 × 0,20 = 160 968 лей.", "Плановый годовой ФЗП: 804 840 + 160 968 = <strong>965 808 лей.</strong>"]}, {"id": "З-15", "q": "Задача 15. Чистый приведённый доход (NPV)", "cond": ["Компания планирует внедрение нового ПО для автоматизации отдела продаж.", "Инвестиции — 80 000 лей. Годовая экономия — 25 000 лей. Срок — 4 года.", "Ставка дисконтирования — 10% годовых.", "Вопрос: определите NPV проекта.", "Формула:", "NPV = Σ CF_t / (1 + r)^t − I", "где:", "• CF_t — денежный поток за каждый год, 25000 лей", "• r — ставка дисконтирования, 10%", "• I — инвестиции, от 1 года до 4", "• n — количество лет. 4 года"], "ans": ["NPV = CF₁/(1+r)¹ + CF₂/(1+r)² + CF₃/(1+r)³ + CF₄/(1+r)⁴ − I", "NPV = 25 000/1,1 + 25 000/1,21 + 25 000/1,331 + 25 000/1,4641 − 80 000", "&nbsp;&nbsp;&nbsp;&nbsp;= 22 727 + 20 661 + 18 783 + 17 075 − 80 000", "&nbsp;&nbsp;&nbsp;&nbsp;= 79 246 − 80 000", "&nbsp;&nbsp;&nbsp;&nbsp;= <strong>−754 лей.</strong>", "<strong>Вывод:</strong> NPV ≈ −754 лей — проект убыточный при данных условиях (отрицательный NPV означает, что инвестиции не окупаются)."]}, {"id": "З-16", "q": "Задача 16. Производительность труда и стоимость обработки заказа", "cond": ["В компании 12 сотрудников отдела логистики. За месяц обработано 36 000 заказов.", "Затраты на ФОТ — 180 000 лей в месяц.", "Вопросы:", "1. Какова производительность труда одного сотрудника (в заказах)?", "2. Какова средняя стоимость обработки одного заказа?"], "ans": ["1. Производительность труда:", "36 000 / 12 = <strong>3 000 заказов на сотрудника.</strong>", "2. Стоимость одного заказа:", "180 000 / 36 000 = <strong>5 лей за заказ.</strong>", "Ответ:", "1. Производительность — 3 000 заказов/сотрудник", "2. Стоимость одного заказа — 5 лей"]}, {"id": "З-17", "q": "Задача 17. Точка безубыточности", "cond": ["Компания выпускает продукт. Продажная цена — 100 лей.", "Переменные затраты на единицу — 60 лей. Постоянные затраты — 80 000 лей/мес.", "Вопрос: сколько единиц нужно продать в месяц для выхода на точку безубыточности?"], "ans": ["Формула: Q = FC / (P − VC)", "где Q — объём продаж (в шт.) для безубыточности, FC — постоянные затраты, P — цена, VC — переменные затраты.", "Q = 80 000 / (100 − 60) = 80 000 / 40 = <strong>2 000 шт.</strong>", "<strong>Ответ:</strong> нужно продать 2 000 единиц в месяц, чтобы выйти в ноль."]}];
+
+
+// ── Sections for theory
+const SECTIONS = {
+  'ОМ': 'Основы менеджмента',
+  'СМ': 'Сравнительный менеджмент',
+  'МЧР': 'Менеджмент человеческих ресурсов',
+  'ПМ': 'Производственный менеджмент',
+  'ИМ': 'Инновационный менеджмент',
+  'УП': 'Управление проектами',
+  'УК': 'Управление качеством',
+  'УР': 'Управление рисками',
+  'КМ': 'Корпоративный менеджмент',
+  'ПМБ': 'Планирование в малом бизнесе',
+  'ММБ': 'Менеджмент малого бизнеса'
+};
+
+// ── Timer state
+let timerInterval = null;
+let secondsLeft = 2400;
+let examMode = false;
+
+// ── Tab switching (browse mode)
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('search').value = '';
+  filterCards();
+}
+
+// ── Render theory cards with section headers
+function renderTheory(items, container, highlight) {
+  let html = '';
+  let lastSection = '';
+  items.forEach(item => {
+    const prefix = item.id.replace(/-\d+$/, '');
+    const sec = SECTIONS[prefix] || '';
+    if (sec && sec !== lastSection) {
+      html += `<div class="section-title">${sec}</div>`;
+      lastSection = sec;
+    }
+    html += buildTheoryCard(item, highlight);
+  });
+  container.innerHTML = html;
+}
+
+function buildTheoryCard(item, hl, open=false) {
+  const ansHtml = item.ans.map(a => `<li>${a}</li>`).join('');
+  const q = hl ? highlight(item.q, hl) : item.q;
+  return `<div class="card${(hl||open)?' open':''}" data-id="${item.id}" data-q="${item.q.toLowerCase()}">
+  <div class="q-header" onclick="toggle(this)">
+    <span class="q-num">${item.id}</span>
+    <span class="q-title">${q}</span>
+    <span class="chevron">›</span>
+  </div>
+  <div class="answer"><ul>${ansHtml}</ul></div>
+</div>`;
+}
+
+// ── Render task cards
+function renderTasks(items, container, hl) {
+  let html = '';
+  items.forEach(item => { html += buildTaskCard(item, hl); });
+  container.innerHTML = html;
+}
+
+function buildTaskCard(item, hl, open=false) {
+  const condHtml = item.cond.map(c => `<p>${c}</p>`).join('');
+  const solHtml = buildSolHtml(item);
+  // Header shows task number + first line of condition (the actual problem statement)
+  const numMatch = item.q.match(/^(Задач[аие]\s*\d+\.|Задание\s*\d+\.)/i);
+  const numPrefix = numMatch ? numMatch[0] : item.id;
+  const skip = /^(дано|требуется|задание|условие|примеры ситуаций)[:\s]*$/i;
+  const firstCond = item.cond.find(c => !skip.test(c.trim())) || item.cond[0];
+  const titleText = `${numPrefix} ${firstCond}`;
+  const title = hl ? highlight(titleText, hl) : titleText;
+  return `<div class="card${(hl||open)?' open':''}" data-id="${item.id}" data-q="${item.q.toLowerCase()} ${item.cond.join(' ').toLowerCase()}">
+  <div class="q-header" onclick="toggle(this)">
+    <span class="q-num task">${item.id}</span>
+    <span class="q-title">${title}</span>
+    <span class="chevron">›</span>
+  </div>
+  <div class="answer">
+    <div class="cond-block">${condHtml}</div>
+    <div class="sol-label">✅ Решение</div>
+    <div class="sol-block">${solHtml}</div>
+  </div>
+</div>`;
+}
+
+function buildSolHtml(item) {
+  // З-7 has table (rows separated by │)
+  if (item.id === 'З-7') {
+    const rows = item.ans;
+    let tbl = '<div class="tbl-wrap"><table>';
+    rows.forEach((row, i) => {
+      const cells = row.split(' │ ');
+      if (i === 0) {
+        tbl += '<tr>' + cells.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      } else {
+        tbl += '<tr>' + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+      }
+    });
+    tbl += '</table></div>';
+    return tbl;
+  }
+  return item.ans.map(a => `<p>${a}</p>`).join('');
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<mark style="background:var(--hi);color:#1a1d27;border-radius:2px;padding:0 1px">$1</mark>');
+}
+
+// ── Accordion toggle
+function toggle(header) {
+  const card = header.closest('.card');
+  card.classList.toggle('open');
+}
+
+// ── Filter cards
+function filterCards() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const activePanel = document.querySelector('.tab-panel.active');
+  if (!activePanel) return;
+  const cards = activePanel.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(card => {
+    const match = !q || card.dataset.q.includes(q);
+    card.classList.toggle('hidden', !match);
+    if (match) {
+      visible++;
+      const titleEl = card.querySelector('.q-title');
+      if (titleEl) {
+        const raw = titleEl.dataset.raw || titleEl.textContent;
+        titleEl.dataset.raw = raw;
+        titleEl.innerHTML = q ? highlight(raw, q) : raw;
+      }
+      if (q) card.classList.add('open'); else card.classList.remove('open');
+    } else {
+      card.classList.remove('open');
+    }
+  });
+  const nr = activePanel.querySelector('#no-results');
+  if (nr) nr.style.display = visible === 0 ? 'block' : 'none';
+  document.getElementById('count').textContent = q ? `Найдено: ${visible}` : `Всего: ${cards.length}`;
+}
+
+// ── PICKER STATE ──
+let pickerQ1 = null, pickerQ2 = null, pickerTask = null;
+
+function openPicker() {
+  pickerQ1 = null; pickerQ2 = null; pickerTask = null;
+  hideAllScreens();
+  document.getElementById('picker-screen').style.display = 'block';
+  document.getElementById('main-tabs').style.display = 'none';
+  document.getElementById('search').style.display = 'none';
+  document.getElementById('count').style.display = 'none';
+  renderPickerTheory();
+  renderPickerTasks();
+  updatePickerSlots();
+  const ps = document.getElementById('picker-search');
+  if (ps) { ps.value = ''; filterPicker(); }
+}
+
+function hlText(text, q) {
+  if (!q) return text;
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return text.replace(re, '<mark>$1</mark>');
+}
+
+function filterPicker() {
+  const q = document.getElementById('picker-search').value.toLowerCase().trim();
+  const match = el => !q || (el.dataset.search || el.textContent.toLowerCase()).includes(q);
+  const showPreview = q.length > 0;
+  document.querySelectorAll('#picker-theory-list .picker-item, #picker-tasks-list .picker-item').forEach(el => {
+    const visible = match(el);
+    el.style.display = visible ? '' : 'none';
+    const preview = el.querySelector('.pi-preview');
+    if (preview) {
+      if (visible && showPreview) {
+        preview.style.display = 'block';
+        // highlight matches inside preview lines
+        preview.querySelectorAll('.pi-preview-line').forEach(line => {
+          const orig = line.dataset.orig || line.textContent;
+          line.dataset.orig = orig;
+          line.innerHTML = hlText(orig, q);
+        });
+      } else {
+        preview.style.display = 'none';
+      }
+    }
+    // highlight in title
+    const titleEl = el.querySelector('.picker-item-text');
+    if (titleEl) {
+      const orig = titleEl.dataset.orig || titleEl.textContent;
+      titleEl.dataset.orig = orig;
+      titleEl.innerHTML = showPreview ? hlText(orig, q) : orig;
+    }
+  });
+  document.querySelectorAll('#picker-theory-list .picker-section').forEach(sec => {
+    const anyVisible = [...sec.querySelectorAll('.picker-item')].some(el => el.style.display !== 'none');
+    sec.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+function renderPickerTheory() {
+  const container = document.getElementById('picker-theory-list');
+  let html = '';
+  let lastSection = '';
+  THEORY.forEach(item => {
+    const prefix = item.id.replace(/-\d+$/, '');
+    const sec = SECTIONS[prefix] || '';
+    if (sec && sec !== lastSection) {
+      html += `<div class="picker-section"><div class="picker-section-title">${sec}</div><div class="picker-grid" id="pg-${prefix}">`;
+      lastSection = sec;
+    }
+    const fullTextT = [item.id, item.q, ...item.ans].join(' ').toLowerCase().replace(/</g,'').replace(/>/g,'').replace(/"/g,'\'');
+    const ansPreviewT = item.ans.map(a => `<div class="pi-preview-line">${a.replace(/<[^>]+>/g,'')}</div>`).join('');
+    html += `<div class="picker-item" id="pi-${item.id}" onclick="pickerSelectTheory('${item.id}')" data-search="${fullTextT}">
+      <span class="picker-item-id">${item.id}</span>
+      <div style="flex:1;min-width:0">
+        <div class="picker-item-text">${item.q}</div>
+        <div class="pi-preview" style="display:none">${ansPreviewT}</div>
+      </div>
+    </div>`;
+  });
+  // close last section div
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+
+function renderPickerTasks() {
+  const container = document.getElementById('picker-tasks-list');
+  let html = '';
+  TASKS.forEach(item => {
+    const numMatch = item.q.match(/^(Задач[аие]\s*\d+\.|Задание\s*\d+\.)/i);
+    const numPrefix = numMatch ? numMatch[0] : item.id;
+    const skip = /^(дано|требуется|задание|условие|примеры ситуаций)[:\s]*$/i;
+    const firstCond = item.cond.find(c => !skip.test(c.trim())) || item.cond[0];
+    const label = `${numPrefix} ${firstCond}`;
+    const fullTextK = [item.id, item.q, ...item.cond, ...item.ans].join(' ').toLowerCase().replace(/</g,'').replace(/>/g,'').replace(/"/g,'\'');
+    const condPreview = item.cond.map(c => `<div class="pi-preview-line">${c}</div>`).join('');
+    html += `<div class="picker-item" id="pi-${item.id}" onclick="pickerSelectTask('${item.id}')" data-search="${fullTextK}">
+      <span class="picker-item-id task">${item.id}</span>
+      <div style="flex:1;min-width:0">
+        <div class="picker-item-text">${label}</div>
+        <div class="pi-preview" style="display:none">${condPreview}</div>
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function pickerSelectTheory(id) {
+  const item = THEORY.find(x => x.id === id);
+  if (!item) return;
+  // cycle: unselected → Q1 → Q2 → unselected
+  if (pickerQ1 && pickerQ1.id === id) {
+    pickerQ1 = null;
+  } else if (pickerQ2 && pickerQ2.id === id) {
+    pickerQ2 = null;
+  } else if (!pickerQ1) {
+    pickerQ1 = item;
+  } else if (!pickerQ2) {
+    if (pickerQ1.id === id) return; // already Q1
+    pickerQ2 = item;
+  } else {
+    // both filled — replace Q1
+    pickerQ1 = item;
+  }
+  updatePickerSlots();
+}
+
+function pickerSelectTask(id) {
+  const item = TASKS.find(x => x.id === id);
+  if (!item) return;
+  if (pickerTask && pickerTask.id === id) {
+    pickerTask = null;
+  } else {
+    pickerTask = item;
+  }
+  updatePickerSlots();
+}
+
+function updatePickerSlots() {
+  const s1 = document.getElementById('slot-q1');
+  const s2 = document.getElementById('slot-q2');
+  const st = document.getElementById('slot-task');
+  const btn = document.getElementById('picker-start-btn');
+
+  if (pickerQ1) { s1.textContent = pickerQ1.id; s1.className = 'picker-slot filled-q1'; }
+  else { s1.textContent = 'Вопрос 1'; s1.className = 'picker-slot'; }
+
+  if (pickerQ2) { s2.textContent = pickerQ2.id; s2.className = 'picker-slot filled-q2'; }
+  else { s2.textContent = 'Вопрос 2'; s2.className = 'picker-slot'; }
+
+  if (pickerTask) { st.textContent = pickerTask.id; st.className = 'picker-slot filled-task'; }
+  else { st.textContent = 'Задача'; st.className = 'picker-slot'; }
+
+  const ready = pickerQ1 && pickerQ2 && pickerTask;
+  btn.disabled = !ready;
+  btn.style.opacity = ready ? '1' : '.4';
+  btn.style.cursor = ready ? 'pointer' : 'not-allowed';
+
+  // Update visual state of all theory items
+  document.querySelectorAll('#picker-theory-list .picker-item').forEach(el => {
+    const id = el.id.replace('pi-', '');
+    el.classList.remove('selected-q1', 'selected-q2');
+    // remove old badge
+    const oldBadge = el.querySelector('.picker-badge');
+    if (oldBadge) oldBadge.remove();
+    if (pickerQ1 && pickerQ1.id === id) {
+      el.classList.add('selected-q1');
+      const badge = document.createElement('span');
+      badge.className = 'picker-badge badge-q1';
+      badge.textContent = 'В1';
+      el.insertBefore(badge, el.querySelector('.picker-item-text'));
+    } else if (pickerQ2 && pickerQ2.id === id) {
+      el.classList.add('selected-q2');
+      const badge = document.createElement('span');
+      badge.className = 'picker-badge badge-q2';
+      badge.textContent = 'В2';
+      el.insertBefore(badge, el.querySelector('.picker-item-text'));
+    }
+  });
+
+  // Update task items
+  document.querySelectorAll('#picker-tasks-list .picker-item').forEach(el => {
+    const id = el.id.replace('pi-', '');
+    el.classList.remove('selected-task');
+    const oldBadge = el.querySelector('.picker-badge');
+    if (oldBadge) oldBadge.remove();
+    if (pickerTask && pickerTask.id === id) {
+      el.classList.add('selected-task');
+      const badge = document.createElement('span');
+      badge.className = 'picker-badge badge-task';
+      badge.textContent = '✓';
+      el.insertBefore(badge, el.querySelector('.picker-item-text'));
+    }
+  });
+}
+
+function startCustomExam() {
+  if (!pickerQ1 || !pickerQ2 || !pickerTask) return;
+  clearInterval(timerInterval);
+  examMode = true;
+  hideAllScreens();
+  document.getElementById('exam-wrap').style.display = 'block';
+  document.getElementById('exam-bar').style.display = 'flex';
+  document.getElementById('timer-progress-wrap').style.display = 'block';
+
+  document.getElementById('exam-label').textContent =
+    `${pickerQ1.id} · ${pickerQ2.id} · ${pickerTask.id}`;
+
+  let html = '';
+  html += `<div class="section-title" style="margin-top:0">Вопрос 1 по теории</div>${buildTheoryCard(pickerQ1, false, true)}`;
+  html += `<div class="section-title">Вопрос 2 по теории</div>${buildTheoryCard(pickerQ2, false, true)}`;
+  html += `<div class="section-title">Задача</div>${buildTaskCard(pickerTask, false, true)}`;
+
+  document.getElementById('exam-content').innerHTML = html;
+  window.scrollTo(0, 0);
+
+  secondsLeft = 2400;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimer();
+    if (secondsLeft <= 0) { clearInterval(timerInterval); showDone(true); }
+  }, 1000);
+}
+
+function hideAllScreens() {
+  ['start-screen','done-screen','browse-wrap','exam-wrap','exam-bar','picker-screen','timer-progress-wrap'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById('main-tabs').style.display = 'none';
+  document.getElementById('search').style.display = 'none';
+  document.getElementById('count').style.display = 'none';
+}
+
+
+function startExam() {
+  clearInterval(timerInterval);
+  examMode = true;
+
+  // Hide everything else
+  hideAllScreens();
+  document.getElementById('exam-wrap').style.display = 'block';
+  document.getElementById('exam-bar').style.display = 'flex';
+  document.getElementById('timer-progress-wrap').style.display = 'block';
+
+  // Pick questions
+  const shuffT = [...THEORY].sort(() => Math.random() - .5);
+  const q1 = shuffT[0], q2 = shuffT[1];
+  const task = [...TASKS].sort(() => Math.random() - .5)[0];
+
+  document.getElementById('exam-label').textContent =
+    `${q1.id} · ${q2.id} · ${task.id}`;
+
+  let html = '';
+  html += `<div class="section-title" style="margin-top:0">Вопрос 1 по теории</div>${buildTheoryCard(q1, false, true)}`;
+  html += `<div class="section-title">Вопрос 2 по теории</div>${buildTheoryCard(q2, false, true)}`;
+  html += `<div class="section-title">Задача</div>${buildTaskCard(task, false, true)}`;
+
+  document.getElementById('exam-content').innerHTML = html;
+  document.querySelector('#exam-content').scrollTop = 0;
+  window.scrollTo(0, 0);
+
+  // Start timer
+  secondsLeft = 2400;
+  updateTimer();
+  timerInterval = setInterval(() => {
+    secondsLeft--;
+    updateTimer();
+    if (secondsLeft <= 0) { clearInterval(timerInterval); showDone(true); }
+  }, 1000);
+}
+
+function updateTimer() {
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  el.className = 'timer';
+  const bar = document.getElementById('timer-progress');
+  const pct = (secondsLeft / 2400) * 100;
+  bar.style.width = pct + '%';
+  if (secondsLeft <= 120) {
+    el.classList.add('danger');
+    bar.className = 'progress-bar danger';
+  } else if (secondsLeft <= 300) {
+    el.classList.add('warn');
+    bar.className = 'progress-bar warn';
+  } else {
+    bar.className = 'progress-bar';
+  }
+}
+
+function endExam() {
+  clearInterval(timerInterval);
+  showDone(false);
+}
+
+function showDone(timeUp) {
+  examMode = false;
+  document.getElementById('exam-wrap').style.display = 'none';
+  document.getElementById('exam-bar').style.display = 'none';
+  document.getElementById('timer-progress-wrap').style.display = 'none';
+  document.getElementById('done-screen').style.display = 'block';
+  const used = 2400 - secondsLeft;
+  const m = Math.floor(used / 60), s = used % 60;
+  document.getElementById('done-msg').textContent = timeUp
+    ? '⏰ Время вышло! Потрачено 20 минут.'
+    : `Завершено за ${m} мин ${(s<10?'0':'')+s} сек из 20 минут.`;
+}
+
+function startBrowse() {
+  clearInterval(timerInterval);
+  hideAllScreens();
+  document.getElementById('browse-wrap').style.display = 'block';
+  document.getElementById('main-tabs').style.display = 'flex';
+  document.getElementById('search').style.display = 'block';
+  document.getElementById('count').style.display = 'block';
+
+  // Render browse content if not done yet
+  if (!document.getElementById('panel-mgmt').innerHTML) {
+    renderTheory(THEORY, document.getElementById('panel-mgmt'), '');
+    renderTasks(TASKS, document.getElementById('panel-tasks'), '');
+    document.getElementById('panel-mgmt').innerHTML += '<div id="no-results" style="display:none">😔 Ничего не найдено</div>';
+    document.getElementById('panel-tasks').innerHTML += '<div id="no-results" style="display:none">😔 Ничего не найдено</div>';
+  }
+
+  showTab('mgmt', document.querySelector('.tab-btn.active') || document.querySelector('.tab-btn'));
+  document.getElementById('count').textContent = 'Всего: ' + THEORY.length;
+}
+
+function backHome() {
+  clearInterval(timerInterval);
+  hideAllScreens();
+  document.getElementById('start-screen').style.display = 'block';
+}
+</script>
+</body>
+</html>
